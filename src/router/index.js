@@ -5,7 +5,14 @@ import BackendLayout from '@/components/BackendLayout.vue'
 const backendRouter = [
     {
         path: '/',
-        component: BackendLayout
+        component: BackendLayout,
+        //内容部分涉及到子路由
+        children: [
+            {
+                path: 'dashboard',
+                component: () => import('@/views/dashboard.vue')
+            }
+        ]
     }
 ]
 
