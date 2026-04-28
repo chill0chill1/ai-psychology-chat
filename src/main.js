@@ -7,9 +7,15 @@ import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 //引入路由模块
 import router from './router'
+import * as ElementPlusIconsVue from '@element-plus/icons-vue'
+
 //挂载element plus
 // 1. 创建整个Vue项目的【根实例】
 const app = createApp(App)
+// 全局注册 Element Plus 图标组件
+for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
+    app.component(key, component)
+}
 // 2. 安装/注册第三方插件（全局使用ElementPlus组件）
 app.use(ElementPlus)
 // 3. 挂载路由模块
