@@ -1,6 +1,6 @@
 <template>
       <div class="backend-layout">
-        <el-container>
+        <el-container class="main-container">
         <!-- 将Sidebar组件渲染到el-aside中，写在其他文件Sidebar.vue。Vue 组件 -->
         <Sidebar /> 
         <el-container>
@@ -22,5 +22,8 @@ import Navbar from './Navbar.vue'
 //div沾满全屏
 .backend-layout {
   height: 100vh;
+  .main-container{
+    height: 100%;
+  }
 }
 </style>
