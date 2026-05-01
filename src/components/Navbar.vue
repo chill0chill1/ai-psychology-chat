@@ -36,7 +36,7 @@ const handleCommand = (command) => {
 </script>
 <style lang="scss" scoped>
 .navbar{
-    height: 64px;
+    height: 100%;
     border-bottom: 1px solid #e5e7eb;
     padding: 0 15px;
     display: flex;

@@ -8,8 +8,10 @@
         <!-- 将Navbar组件渲染到el-header中，写在其他文件Navbar.vue。Vue 组件 -->
         <Navbar />
         </el-header>
+        <el-main class="main-content">
         <!-- <router-view> = 内容显示的坑位 / 内容窗口 -->
-        <router-view></router-view>
+        <router-view class="content-container"></router-view>
+        </el-main>
       </el-container>
      </el-container>
   </div>
@@ -22,8 +24,17 @@ import Navbar from './Navbar.vue'
 //div沾满全屏
 .backend-layout {
   height: 100vh;
+  .el-header{
+    height: 74px !important;
+  }
   .main-container{
     height: 100%;
+    // 内容区域
+    .content-container{
+      padding: 20px;
+      background-color: #fff;
+      min-height: calc(100% - 74px);
+    }
   }
 }
 </style>
