@@ -1,9 +1,12 @@
 <template>
-    <el-aside width="264px">
-        <el-menu default-active="2" class="menu-style">
+    <el-aside :width="isCollapse ? '64px' : '264px'">
+        <el-menu 
+        :collapse="isCollapse"
+        :collapse-transition="false"
+        default-active="2" class="menu-style">
             <div class="brand">
                 <el-image style="width: 50px; height: 50px; margin-right: 10px;" :src="iconUrl" alt="logo" fit="contain" />
-                <div class="info-card">
+                <div v-show="!isCollapse" class="info-card">
                     <h1 class="brand-title">心理健康AI助手</h1>
                     <p class="brand-subtitle">管理后台</p>
                 </div>
@@ -22,7 +25,9 @@
 </template>
 
 <script setup>
+import {  computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useAdminStore } from '@/stores/admin'
 import { PieChart, Message, User, Document } from '@element-plus/icons-vue'
 const router = useRouter()
 const iconUrl = new URL('../images/robot.png', import.meta.url).href
@@ -35,6 +40,7 @@ const iconMap = {
 const getIcon = (iconName) => {
     return iconMap[iconName] || Document
 }
+const isCollapse = computed(() => useAdminStore().isCollapse)
 const selectMenu = (key) => {
     router.push(`/${key}`)
 }

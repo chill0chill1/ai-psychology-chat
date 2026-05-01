@@ -1,7 +1,7 @@
 <template>
     <div class="navbar">
        <div class="flex-box">
-        <el-button>
+        <el-button @click="handleCollapse">
             <el-icon><Expand /></el-icon>
         </el-button>
         <p class="page-title">导航栏</p>
@@ -27,11 +27,15 @@
 </template>
 <script setup>
 import { ref } from 'vue'
+import { useAdminStore } from '@/stores/admin'
 import { Expand, ArrowDown, User } from '@element-plus/icons-vue'
 const handleCommand = (command) => {
     if(command === 'logout'){
         
     }
+}
+const handleCollapse = () => {
+    useAdminStore().toggleCollapse()
 }
 </script>
 <style lang="scss" scoped>
