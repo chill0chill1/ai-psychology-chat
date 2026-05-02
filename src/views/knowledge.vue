@@ -16,7 +16,7 @@ const formItem = [
     {
         comp:'input',
         label:'文章标题',
-        prop:'tit le',
+        prop:'title',
         placeholder:'请输入文章标题'
     }
     ,
@@ -25,7 +25,7 @@ const formItem = [
         label:'分类',
         prop:'category',
         placeholder:'请选择分类',
-        optopns:[{
+        options:[{
             label:'心理健康基础',
             value:'1'
         },
