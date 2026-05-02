@@ -37,6 +37,6 @@ const formItem = [
     }
 ]
 const handleSearch = (formData) => {
-    console.log(formData)
+    console.log(formData,'查询')
 }
 </script>
