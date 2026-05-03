@@ -23,8 +23,8 @@ service.interceptors.response.use(
   response => {
     const {data,config} = response
     //业务状态码
-    if (data.code !== '200') {
-      return Promise.reject(data.msg)
+    if (data.code === '200') {
+      return data.data
     }else{
         if(data.code ==='-1'){
             if(!config.url?.includes('/login')){
@@ -45,4 +45,4 @@ service.interceptors.response.use(
     return Promise.reject(error)
   }
 )
-export default service
+export default service 

@@ -34,6 +34,7 @@
 </template>
 <script setup>
 import { ref, reactive } from 'vue'
+import { login } from '@/api/admin'
 import { ArrowLeft } from '@element-plus/icons-vue'
 
 const ruleFormRef = ref()
@@ -56,7 +57,16 @@ const submitForm = async (formEL) => {
   if (!formEL) return
   await formEL.validate((valid, fields) => {
     if (valid) {
-      console.log(fields)
+        console.log(formData,'formData')
+      login(formData).then(data=>{
+        if(!data.token){
+            return console.error('登录失败')
+        }
+        // 登录成功,保存token和用户信息
+        localStorage.setItem('token',data.token)
+        localStorage.setItem('userInfo',JSON.stringify(data.userInfo))
+       
+      })
     }
   })
 }
