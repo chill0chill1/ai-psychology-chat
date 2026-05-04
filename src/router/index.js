@@ -4,8 +4,9 @@ import BackendLayout from '@/components/BackendLayout.vue'
 import AuthLayout from '@/components/AuthLayout.vue'
 //路由配置
 const backendRouter = [
+    
     {
-        path: '/',
+        path: '/back',
         component: BackendLayout,
         //内容部分涉及到子路由
         children: [

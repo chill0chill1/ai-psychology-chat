@@ -42,7 +42,7 @@ const getIcon = (iconName) => {
 }
 const isCollapse = computed(() => useAdminStore().isCollapse)
 const selectMenu = (key) => {
-    router.push(`/${key}`)
+    router.push(`/back/${key}`)
 }
 </script>
 

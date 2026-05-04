@@ -36,6 +36,7 @@
 import { ref, reactive } from 'vue'
 import { login } from '@/api/admin'
 import { ArrowLeft } from '@element-plus/icons-vue'
+import { useRouter } from 'vue-router'
 
 const ruleFormRef = ref()
 
@@ -52,7 +53,8 @@ const rules = reactive({
         { required: true, message: '请输入密码', trigger: 'blur' }
     ]
 })
-
+//登录
+const router = useRouter()
 const submitForm = async (formEL) => {
   if (!formEL) return
   await formEL.validate((valid, fields) => {
@@ -65,7 +67,11 @@ const submitForm = async (formEL) => {
         // 登录成功,保存token和用户信息
         localStorage.setItem('token',data.token)
         localStorage.setItem('userInfo',JSON.stringify(data.userInfo))
-       
+       if(data.userInfo.userType === 2){
+       router.push('/back/dashboard')
+       }else{
+
+       }
       })
     }
   })

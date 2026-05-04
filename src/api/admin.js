@@ -2,3 +2,11 @@
 export function login(data) {
     return service.post('/user/login',data)
 }        
+
+export function CategoryTree() {
+    return service.get('/knowledge/category/tree')
+}      
+
+export function articlePage(params) {
+    return service.post('/knowledge/article/page',{params})
+}
