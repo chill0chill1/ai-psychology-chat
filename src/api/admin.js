@@ -8,5 +8,5 @@ export function CategoryTree() {
 }      
 
 export function articlePage(params) {
-    return service.post('/knowledge/article/page',{params})
+    return service.get('/knowledge/article/page', { params })
 }
