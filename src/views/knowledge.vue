@@ -2,8 +2,8 @@
     <div>
         <PageHead title="知识文章">
             <template #buttons>
-                <el-button type="primary">新增</el-button>
-                <el-button type="primary">编辑</el-button>
+                <el-button @click="dialogVisible = true" type="primary">新增</el-button>
+ 
             </template>
             </PageHead>
         <TableSearch :formItem="formItem" @search="handleSearch"/> 
@@ -38,8 +38,15 @@
                  <el-button text type="danger">删除</el-button>
             </template>
             </el-table-column>
-
         </el-table>
+        <el-pagination
+            style="margin-top: 25px;"
+            layout="prev, pager, next"
+            :total="pagination.total"
+            :page-size.sync="pagination.size"
+            @change="handleSearch"
+        />
+        <ArticleDialog v-model:modelValue="dialogVisible" />
     </div>
 </template>
 <script setup>
@@ -47,6 +54,7 @@ import { onMounted,ref,reactive } from 'vue'
 import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue'
 import { CategoryTree,articlePage } from '@/api/admin'
+import ArticleDialog from '@/components/ArticleDialog.vue'
 const formItem = [
     {
         comp:'input',
@@ -92,7 +100,11 @@ const handleSearch = async (formData) => {
     }
    const {records,total} = await articlePage(params)
    tableData.value = records
-   
+   pagination.total = total
+}
+const handleChange = (page) => {
+    pagination.currentPage = page
+    handleSearch({})
 }
 // 分类映射
 const categoryMap = reactive({}) // 只改这里：[] 改成 {}
@@ -100,6 +112,8 @@ const categoryMap = reactive({}) // 只改这里：[] 改成 {}
 const categories = ref([])
 //列表数据
 const tableData = ref([])
+//新增和编辑
+const dialogVisible = ref(false)
 
 onMounted(async () => {
   const data = await CategoryTree()
