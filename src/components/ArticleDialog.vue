@@ -40,6 +40,9 @@
                 </div>
                 <img v-else :src="imgUrl"  class="cover-image" alt="封面图片" />
             </el-upload>
+            <div v-if="imgUrl" class="cover-remove" >
+                <el-button type="danger" size="mini" @click="handleRemove">移除封面</el-button>
+            </div>
            </div>
         </el-form-item>
        </el-form>
@@ -49,6 +52,8 @@
 <script setup>
 import { ref ,reactive,computed } from 'vue'
 import { ElMessage } from 'element-plus'
+import { uploadFile } from '@/api/admin'
+import { fileBaseUrl } from '@/config/index.js'
 
 const props = defineProps({
     modelValue: {
@@ -74,9 +79,10 @@ const formData = reactive({
     "title": "",
     "content": "",
     "coverImage": "",
-    "categoryId": 1,
+    "categoryId": "",
     "summary": "",
     "tags": "",
+    "tagArray": [],
     "id": ""
 })
 const rules = reactive({
@@ -100,20 +106,33 @@ const beforeUpload = (file) => {
     const isImage = file.type.startsWith('image/')
     const isLt5M = file.size / 1024 / 1024 < 5
     if(!isImage){
-        ElMessage.error('上传封面图片','请上传图片文件')
+        ElMessage.error('上传封面图片，请上传图片文件')
         return false
     }
     if(!isLt5M){
-        ElMessage.error('上传封面图片','图片大小不能超过5MB')
+        ElMessage.error('上传封面图片，图片大小不能超过5MB')
         return false
     }
     return true
 }
-const handleUploadRequest = () => {
+const handleUploadRequest = async ({file}) => {
+    //UUID生成
+    const businessId = crypto.randomUUID() 
+    const fileRes = await uploadFile(file,{
+        businessId: businessId
+    })
+    //拼接完整的图片地址
+    imgUrl.value = fileBaseUrl + fileRes.filePath
+    formData.coverImage = fileRes.filePath
+}
+//移除封面
+const handleRemove = () => {
+    imgUrl.value = ''
+    formData.coverImage = ''
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 .cover-placeholder{
     width: 200px;
     height:120px;
@@ -124,5 +143,9 @@ const handleUploadRequest = () => {
     color: #8b949e;
     background: #f6f8fa;
 }
-
+.cover-image{
+    width: 200px;
+    height: 120px;
+    display: block;
+}
 </style>
