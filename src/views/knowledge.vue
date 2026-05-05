@@ -46,7 +46,7 @@
             :page-size.sync="pagination.size"
             @change="handleSearch"
         />
-        <ArticleDialog v-model:modelValue="dialogVisible" />
+        <ArticleDialog v-model:modelValue="dialogVisible" :categories="categories" />
     </div>
 </template>
 <script setup>
@@ -124,6 +124,7 @@ onMounted(async () => {
       value: item.id
     }
   })
+  console.log(categories.value)
   formItem[1].options = categories.value
   //获取列表
   handleSearch({})
