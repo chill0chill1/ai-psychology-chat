@@ -25,11 +25,9 @@
                 </div>
             </template>
             </el-table-column>
-
-              <el-table-column  label="作者" width="200" prop="authorName" />
-              <el-table-column  label="阅读量" width="200" prop="readCount" />
-              <el-table-column  label="发布时间" width="200" prop="publishedAt" />
-
+              <el-table-column  label="作者" width="150" prop="authorName" />
+              <el-table-column  label="阅读量" width="150" prop="readCount" />
+              <el-table-column  label="发布时间" width="150" prop="updatedAt" />
                  <el-table-column  label="操作" width="240" fixed="right" >
                <template #default="scope">
                 <el-button text type="primary">编辑</el-button>
@@ -46,7 +44,8 @@
             :page-size.sync="pagination.size"
             @change="handleSearch"
         />
-        <ArticleDialog v-model:modelValue="dialogVisible" :categories="categories" />
+        <ArticleDialog v-model:modelValue="dialogVisible" :categories="categories"
+        @success="handleSearch" />
     </div>
 </template>
 <script setup>
@@ -114,7 +113,8 @@ const categories = ref([])
 const tableData = ref([])
 //新增和编辑
 const dialogVisible = ref(false)
-
+const handleSuccess = () => {
+}
 onMounted(async () => {
   const data = await CategoryTree()
   categories.value = data.map(item => {
