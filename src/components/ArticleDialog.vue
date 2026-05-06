@@ -33,6 +33,7 @@
              action="#"
              :before-upload="beforeUpload"
              :http-request="handleUploadRequest"
+             :show-file-list="false"
              accept="image/*"
                  >
                 <div v-if="!imgUrl" class="cover-placeholder">
@@ -45,6 +46,16 @@
             </div>
            </div>
         </el-form-item>
+        <el-form-item label="文章内容" prop="content">
+            <RichTextEditor 
+            v-model="formData.content"
+            placeholder="请输入文章内容，支持富文本格式\n\n可以使用加粗、斜体、列表、标题等格式来丰富文章内容。"
+            :maxCharCount="5000" 
+            @change="handleContentChange"
+            @created="hanleEditorCreated"
+            min-height="400px"
+            />
+        </el-form-item>
        </el-form>
     </el-dialog>
 </template>
@@ -54,6 +65,7 @@ import { ref ,reactive,computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { uploadFile } from '@/api/admin'
 import { fileBaseUrl } from '@/config/index.js'
+import RichTextEditor from '@/components/RichTextEditor.vue'
 
 const props = defineProps({
     modelValue: {
@@ -129,6 +141,13 @@ const handleUploadRequest = async ({file}) => {
 const handleRemove = () => {
     imgUrl.value = ''
     formData.coverImage = ''
+}
+//富文本
+const handleContentChange = () => {
+}
+//富文本创建
+const hanleEditorCreated = () => {
+    
 }
 </script>
 
