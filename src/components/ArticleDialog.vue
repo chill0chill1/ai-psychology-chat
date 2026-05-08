@@ -72,7 +72,7 @@
 <script setup>
 import { ref ,reactive,computed ,nextTick,watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { uploadFile,createArticle } from '@/api/admin'
+import { uploadFile,createArticle,updateArticle } from '@/api/admin'
 import { fileBaseUrl } from '@/config/index.js'
 import RichTextEditor from '@/components/RichTextEditor.vue'
 
@@ -214,17 +214,24 @@ const handleSubmit = () => {
     if (valid) {
       loading.value = true
 
-      console.log(formData, 'FormData')
       const submitData = {
         ...formData,
         tags: formData.tagArray.join(','),
       }
       delete submitData.tagArray
 
-      createArticle(submitData).then(res => {
-        loading.value = false
-        emit('success')
-      })
+      if (!isEdit.value) {
+        submitData.id = businessId.value
+        createArticle(submitData).then(res => {
+          loading.value = false
+          emit('success')
+        })
+      } else {
+        updateArticle(props.article.id, submitData).then(res => {
+          loading.value = false
+          emit('success')
+        })                
+      }
     }
   })
 }

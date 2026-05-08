@@ -39,10 +39,10 @@
         </el-table>
         <el-pagination
             style="margin-top: 25px;"
+            :page-size="pagination.size"
             layout="prev, pager, next"
             :total="pagination.total"
-            :page-size.sync="pagination.size"
-            @change="handleSearch"
+            @change="handleChange"
         />
         <ArticleDialog v-model:modelValue="dialogVisible" :article="currentArticle"
         :categories="categories"
@@ -55,6 +55,7 @@ import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue'
 import { CategoryTree,articlePage ,getArticleDetail} from '@/api/admin'
 import ArticleDialog from '@/components/ArticleDialog.vue'
+ 
 const formItem = [
     {
         comp:'input',
@@ -115,7 +116,11 @@ const tableData = ref([])
 //新增和编辑
 const dialogVisible = ref(false)
 const currentArticle = ref(null)
-const handleSuccess = () => {}
+const handleSuccess = () => {
+    dialogVisible.value = false
+    // 刷新列表
+    handleSearch({})
+}
 const handleEdit = (row) => {
     if(row.id) {
         getArticleDetail(row.id).then(res => {
