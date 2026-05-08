@@ -2,7 +2,7 @@
     <div>
         <PageHead title="知识文章">
             <template #buttons>
-                <el-button @click="dialogVisible = true" type="primary">新增</el-button>
+                <el-button @click="handleEdit({})" type="primary">新增</el-button>
  
             </template>
             </PageHead>
@@ -30,7 +30,7 @@
               <el-table-column  label="发布时间" width="150" prop="updatedAt" />
                  <el-table-column  label="操作" width="240" fixed="right" >
                <template #default="scope">
-                <el-button text type="primary">编辑</el-button>
+                <el-button @click="handleEdit(scope.row)" text type="primary">编辑</el-button>
                 <el-button v-if="scope.row.status=='0' || scope.row.status=='2'" text type="success">发布</el-button>
                  <el-button v-if="scope.row.status=='1'" text type="warning">下线</el-button>
                  <el-button text type="danger">删除</el-button>
@@ -44,15 +44,16 @@
             :page-size.sync="pagination.size"
             @change="handleSearch"
         />
-        <ArticleDialog v-model:modelValue="dialogVisible" :categories="categories"
-        @success="handleSearch" />
+        <ArticleDialog v-model:modelValue="dialogVisible" :article="currentArticle"
+        :categories="categories"
+        @success="handleSuccess" />
     </div>
 </template>
 <script setup>
 import { onMounted,ref,reactive } from 'vue'
 import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue'
-import { CategoryTree,articlePage } from '@/api/admin'
+import { CategoryTree,articlePage ,getArticleDetail} from '@/api/admin'
 import ArticleDialog from '@/components/ArticleDialog.vue'
 const formItem = [
     {
@@ -113,8 +114,20 @@ const categories = ref([])
 const tableData = ref([])
 //新增和编辑
 const dialogVisible = ref(false)
-const handleSuccess = () => {
+const currentArticle = ref(null)
+const handleSuccess = () => {}
+const handleEdit = (row) => {
+    if(row.id) {
+        getArticleDetail(row.id).then(res => {
+           currentArticle.value = res
+           dialogVisible.value = true
+        }) 
+    } else {
+        currentArticle.value = null
+        dialogVisible.value = true
+    }
 }
+
 onMounted(async () => {
   const data = await CategoryTree()
   categories.value = data.map(item => {

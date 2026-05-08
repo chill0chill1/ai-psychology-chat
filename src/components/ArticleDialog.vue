@@ -1,6 +1,6 @@
 <template>
     <el-dialog
-        title="文章详情"
+        :title="isEdit ? '编辑文章' : '新增文章'"
         v-model="dialogVisible"
         width="50%"
         @close="handleClose"
@@ -62,15 +62,15 @@
         <div v-html="formData.content"></div>
        </div>
        <template #footer>
-        <el-button  @click="btnPreview = !btnPreview">{{ btnPreview ? '预览效果' : '提交文章' }}</el-button> 
+        <el-button  @click="btnPreview = !btnPreview">{{ btnPreview ? '隐藏预览' : '预览效果' }}</el-button> 
         <el-button @click="handleClose">取消</el-button>
-        <el-button @click="handleSubmit" :loading="loading">创建文章</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="loading">{{ isEdit ? '更新文章' : '创建文章' }}</el-button>
        </template>
     </el-dialog>
 </template>
 
 <script setup>
-import { ref ,reactive,computed ,nextTick } from 'vue'
+import { ref ,reactive,computed ,nextTick,watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { uploadFile,createArticle } from '@/api/admin'
 import { fileBaseUrl } from '@/config/index.js'
@@ -84,7 +84,11 @@ const props = defineProps({
     categories: {
         type: Array,
         default: () => []
-    }
+    },
+    article: {
+        type: Object,
+        default: null
+    },
 })
 const emit = defineEmits(['update:modelValue','success'])
 const dialogVisible = computed({
@@ -95,7 +99,34 @@ const dialogVisible = computed({
         emit('update:modelValue',val)
     }
 })
-// 表单数据
+const isEdit = computed(() => !!props.article?.id)
+
+//监听编辑数据
+watch(() => props.article, (newVal) => {
+    if(newVal) {
+        nextTick(() => {
+            Object.assign(formData, newVal)
+            //使用现有ID
+        businessId.value = newVal.id
+        //封面Url
+        imgUrl.value = fileBaseUrl + newVal.coverImage
+        })
+        
+    }
+})
+const handleClose = () => {
+    //重置表单
+    formRef.value.resetFields()
+    //重置ID
+    businessId.value = null
+    //重置标签
+    formData.tagArray = []
+    //重置封面图片和距离
+    handleRemove()
+    
+    emit('update:modelValue',false)
+}
+
 const formData = reactive({
     "title": "",
     "content": "",
@@ -125,7 +156,7 @@ const commonTags = [
   '冥想', '正念', '放松', '心理健康', '自我成长',
   '人际关系', '工作压力', '学习方法', '生活技巧'
 ]
-const handleClose = () => {}
+
 //上传图片
 const imgUrl = ref('')
 const beforeUpload = (file) => {
@@ -141,11 +172,12 @@ const beforeUpload = (file) => {
     }
     return true
 }
+const businessId = ref(null)
 const handleUploadRequest = async ({file}) => {
     //UUID生成
-    const businessId = crypto.randomUUID() 
+     businessId.value = crypto.randomUUID() 
     const fileRes = await uploadFile(file,{
-        businessId: businessId
+        businessId: businessId.value
     })
     //拼接完整的图片地址
     imgUrl.value = fileBaseUrl + fileRes.filePath
