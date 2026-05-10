@@ -40,9 +40,10 @@
         <el-pagination
             style="margin-top: 25px;"
             :page-size="pagination.size"
+            :current-page="pagination.currentPage"
             layout="prev, pager, next"
             :total="pagination.total"
-            @change="handleChange"
+            @current-change="handleChange"
         />
         <ArticleDialog v-model:modelValue="dialogVisible" :article="currentArticle"
         :categories="categories"
