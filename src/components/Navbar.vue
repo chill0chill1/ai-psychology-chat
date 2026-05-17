@@ -4,7 +4,7 @@
         <el-button @click="handleCollapse">
             <el-icon><Expand /></el-icon>
         </el-button>
-        <p class="page-title">导航栏</p>
+        <p class="page-title">{{route.meta.title}}</p>
        </div>
        <div class="flex-box">
         <el-dropdown @command="handleCommand">
@@ -29,11 +29,33 @@
 import { ref } from 'vue'
 import { useAdminStore } from '@/stores/admin'
 import { Expand, ArrowDown, User } from '@element-plus/icons-vue'
+import { useRouter,useRoute } from 'vue-router'
+import { ElMessageBox } from 'element-plus'
+import { logout } from '@/api/admin'
+
+const router = useRouter()
+const route = useRoute()
+
 const handleCommand = (command) => {
-    if(command === 'logout'){
-        
+    if(command === 'logout') {
+            //处理推出登录逻辑
+            ElMessageBox.confirm('确定退出登录吗？', '提示', {
+                confirmButtonText: '确定',
+                cancelButtonText: '取消',
+                type: 'warning'
+            }).then(() => {
+                //确认退出登录
+                logout().then(() => {
+                   //清除缓存
+                   localStorage.removeItem('token')
+                    localStorage.removeItem('userInfo')
+                   //跳转到登录页
+                   router.push('/auth/login')
+                })
+            });
+        }
     }
-}
+
 const handleCollapse = () => {
     useAdminStore().toggleCollapse()
 }
