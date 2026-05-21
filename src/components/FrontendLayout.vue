@@ -10,7 +10,7 @@
                 <router-link to="/consultation" class="nav-link" v-if="isLoggedIn">AI咨询</router-link>
                  <router-link to="/emotion-diary" class="nav-link" v-if="isLoggedIn">情绪日记</router-link>
                   <router-link to="/knowledge" class="nav-link">知识库</router-link>
-                  <el-button v-if="isLoggedIn" type="primary" class="nav-link">退出登录</el-button>
+                  <el-button v-if="isLoggedIn" type="logout-btn" @click="handleLogout">退出登录</el-button>
                   <template v-else>
                     <router-link to="/auth/login" class="nav-link">登录</router-link>
                     <router-link to="/auth/register" class="nav-link">
@@ -31,9 +31,25 @@
 </template>
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { logout } from '@/api/admin'
+  
+const router = useRouter()
 const iconUrl = new URL('@/images/robot.png', import.meta.url).href
 
 const isLoggedIn = ref(false)
+
+//退出登录
+const handleLogout = () => {
+  logout().then(() => {
+    //清除缓存
+    localStorage.removeItem('token')
+    localStorage.removeItem('userInfo')
+    //跳转登录页面
+    router.push('/auth/login')
+  })
+}
+
 onMounted(() => {
     isLoggedIn.value = localStorage.getItem('token') !== null
 })
