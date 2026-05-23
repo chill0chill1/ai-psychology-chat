@@ -45,7 +45,7 @@
                         </p>
                     </div>
                     <div  class="message-time">刚刚</div>
-                </div>
+                       </div>
                     </div>
                  </div>
                  <!-- 消息输入区域 -->
@@ -71,8 +71,9 @@
     </div>
 </template>
 <script setup>
-import { ref ,onMounted} from 'vue'
+import { ref ,onMounted, resolveTransitionHooks} from 'vue'
 import { startSession } from '@/api/frontend'
+import { ElMessage } from 'element-plus'
 
 const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
 const  iconUrl1 = new URL('@/images/like.png', import.meta.url).href
@@ -109,8 +110,45 @@ const currentSession = ref(null)
  //定义发送消息函数
  const sendMessage = () => {
     if (!userMessage.value.trim()) return
-    console.log('发送消息:', userMessage.value)
+    if(isAiTyping.value) {
+        ElMessage.error('AI助手正在输入中，请稍后')
+        return
+    }
+    const message = userMessage.value.trim()
     userMessage.value = ''
+    //如果没有会话或者是临时会话，就需要创建一个新会话
+    if(currentSession.value.status === 'Temp'){
+        startNewSession(message)
+    }
+    }
+ const startNewSession = (message) =>{
+    //构建会话参数
+    const  sessionParams ={
+        initialMessage: message
+    }
+    if(currentSession.value.sessionTitle === '新对话'){
+        sessionParams.sessionTitle =`宁度AI助手 - ${new Date().toLocaleString()}`
+    } else {
+        //如果历史会话记录
+        sessionParams.sessionTitle = currentSession.value.sessionTitle
+    }
+     //调用后端接口创建新会话
+     startSession(sessionParams).then(res => {
+        //将后端返回的数据转为前端会话格式
+        const sessionData = {
+        sessionId: res.sessionId,
+        userId: res.status,
+        sessionTitle: sessionParams.sessionTitle,
+        }
+        //如果当前是临时会话，更新数据
+        if(currentSession.value && currentSession.value.status === 'TEMP'){
+            //更新为正式会话
+            Object.assign(currentSession.value, sessionData) 
+        }else{
+            //否则，创建一个新的会话
+            currentSession.value = sessionData
+        }
+     })
  }
 
 onMounted(() => {
