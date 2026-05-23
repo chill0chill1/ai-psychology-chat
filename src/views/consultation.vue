@@ -48,21 +48,75 @@
                 </div>
                     </div>
                  </div>
-            </div>
+                 <!-- 消息输入区域 -->
+                  <div class="chat-input">
+                    <div class="input-container">
+                        <el-input
+                         v-model="userMessage"
+                          placeholder="请输入您想要分享的内容..."
+                          type="textarea"
+                          :rows="3"
+                          :disabled="isAiTyping"
+                          @keydown="handleKeyDown"
+                          class="message-input"
+                          clearable />
+                    </div>
+                    <el-button type="primary" class="send-btn" @click="sendMessage">
+                             <el-icon>
+                            <Promotion />
+                        </el-icon>
+                    </el-button>
+                  </div>
+            </div> 
     </div>
 </template>
 <script setup>
-import { ref } from 'vue'
+import { ref ,onMounted} from 'vue'
+import { startSession } from '@/api/frontend'
+
 const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
 const  iconUrl1 = new URL('@/images/like.png', import.meta.url).href
  
- 
- const createNewFrontendSession = () => {
-    console.log('新建会话')
- }
 
+//新建会话
+const createNewFrontendSession =  () => {
+    // 创建一个新的会话对象
+    const newSession ={
+        sessionId: `temp_${Date.now()}`,
+        userId: 'TEMP',
+        assistantId: '新对话',
+    }
+    currentSession.value = newSession
+}
+
+//定义一个当前会话对象
+const currentSession = ref(null)
+ 
  //定义对话消息
  const message = ref([])
+ //定义用户输入消息
+ const userMessage = ref('')
+ //定义是否正在输入中
+ const isAiTyping = ref(false)
+ //定义处理键盘事件
+ const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+       e.preventDefault()
+       sendMessage()
+    }
+ }
+
+ //定义发送消息函数
+ const sendMessage = () => {
+    if (!userMessage.value.trim()) return
+    console.log('发送消息:', userMessage.value)
+    userMessage.value = ''
+ }
+
+onMounted(() => {
+    createNewFrontendSession()
+})
+
 </script>
 <style lang="scss" scoped>
 .consultation-container {
