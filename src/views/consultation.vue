@@ -13,6 +13,47 @@
                     在线服务中 
                 </div>
              </div>
+             <!-- 会话列表 -->
+             <div class="session-history">
+                <h4 class="session-title">会话列表</h4>
+                <div class="session-list">
+                    <div v-for="session in sessionList" :key="session.id"
+                    @click="handleSessionClick(session)" class="session-item">
+                        <div class="session-info">
+                            <div class="session-title">
+                                <span>{{ session.sessionTitle }}</span>
+                                <div class="session-meta">
+                                    <span class="session-time">{{ session.createAt }}</span>
+                                </div>
+                                <div class="session-preview">
+                                    {{ session.lastMessageContent }}
+                                </div>
+                                <div class="session-stats">
+                                    <span>
+                                        <el-icon>
+                                            <ChatRound />
+                                        </el-icon>
+                                        {{ session.messageCount || 0 }}
+                                    </span>
+                                    <span>
+                                        <el-icon>
+                                            <Clock />
+                                        </el-icon>
+                                        {{ session.durationMinutes || 0 }}分钟
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="session-actions">
+                                <el-button text type="danger" size="small" @click="handleDeleteSession(session.id)">
+                                    <el-icon>
+                                        <DeleteFilled />
+                                    </el-icon>
+                                    </el-button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+             </div>
             </div>
             <div class="chat-main">
                 <div class="chat-header">
@@ -72,7 +113,7 @@
 </template>
 <script setup>
 import { ref ,onMounted, resolveTransitionHooks} from 'vue'
-import { startSession } from '@/api/frontend'
+import { startSession ,getSessionList } from '@/api/frontend'
 import { ElMessage } from 'element-plus'
 
 const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
@@ -92,7 +133,8 @@ const createNewFrontendSession =  () => {
 
 //定义一个当前会话对象
 const currentSession = ref(null)
- 
+ //定义会话列表
+ const sessionList = ref([])
  //定义对话消息
  const message = ref([])
  //定义用户输入消息
@@ -148,14 +190,34 @@ const currentSession = ref(null)
             //否则，创建一个新的会话
             currentSession.value = sessionData
         }
+        //获取会话列表
+        getSessionPage()
      })
  }
 
+ //获取会话列表
+ const getSessionPage = () => {
+    getSessionList({ 
+        pageNum: 1, 
+        pageSize: 10 
+    }).then(res => {
+        sessionList.value = res.records
+    })
+ }
+//获取会话数据
+ const handleSessionClick = () => {
+    
+ }
+
+ const handleDeleteSession = () => {
+    
+ }
 onMounted(() => {
     createNewFrontendSession()
+    getSessionPage()
 })
 
-</script>
+</script> 
 <style lang="scss" scoped>
 .consultation-container {
     margin: 0 auto;
