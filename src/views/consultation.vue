@@ -75,7 +75,7 @@
                 </div>
                 <!-- 聊天消息区域 -->
                  <div class="chat-messages">
-                    <div class="message-item ai-message" v-if="message.length === 0">
+                    <div class="message-item ai-message" v-if="messages.length === 0">
                 <div class="message-avatar">
                     <el-image :src="iconUrl" style="width: 18px; height: 18px;"  />
                 </div>
@@ -89,7 +89,7 @@
                        </div>
                     </div>
                     <!-- 消息列表 -->
-                     <div v-for="msg in message" :key="msg.id" class="massage-item" 
+                     <div v-for="msg in messages" :key="msg.id" class="massage-item" 
                      :class="msg.senderType === 1 ? 'user-message':'ai-message'">
                         <div class="message-avatar">
                             <el-image v-if="msg.senderType === 1"  style="width: 18px; height: 18px;" :src="iconUrl2" ></el-image>
@@ -130,8 +130,12 @@
                           @keydown="handleKeyDown"
                           class="message-input"
                           clearable />
+                          <div class="input-footer">
+                            <span>按Enter发送，Shift+Enter换行</span>
+                            <span>{{ userMessage.length }}/500</span>
+                          </div>
                     </div>
-                    <el-button type="primary" class="send-btn" @click="sendMessage">
+                    <el-button :disabled="!userMessage.trim() || userMessage.length > 500" type="primary" class="send-btn" @click="sendMessage">
                              <el-icon>
                             <Promotion />
                         </el-icon>
@@ -145,6 +149,8 @@ import { ref ,onMounted } from 'vue'
 import { startSession ,getSessionList,deleteSession,getSessionDetail } from '@/api/frontend'
 import { ElMessage } from 'element-plus'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
+import { fetchEventSource } from '@microsoft/fetch-event-source'
+
 const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
 const  iconUrl1 = new URL('@/images/like.png', import.meta.url).href
 const  iconUrl2 = new URL('@/images/users.png', import.meta.url).href
@@ -166,7 +172,7 @@ const currentSession = ref(null)
  //定义会话列表
  const sessionList = ref([])
  //定义对话消息
- const message = ref([])
+ const messages = ref([])
  //定义用户输入消息
  const userMessage = ref('')
  //定义是否正在输入中
@@ -192,6 +198,15 @@ const currentSession = ref(null)
     //如果没有会话或者是临时会话，就需要创建一个新会话
     if(currentSession.value.status === 'Temp'){
         startNewSession(message)
+    }else{
+        //继续现有对话
+        messages.value.push({
+            id: Date.now(),
+            senderType: 1,
+            content: message,
+            createAt: new Date().toISOString()
+        })
+        startAIResponse(currentSession.value.sessionId,message)
     }
     }
  const startNewSession = (message) =>{
@@ -221,12 +236,100 @@ const currentSession = ref(null)
             //否则，创建一个新的会话
             currentSession.value = sessionData
         }
-        //获取会话列表
+        //更新会话列表
         getSessionPage()
+
+        //添加初始用户信息
+        messages.value.push({
+            id: Date.now(),
+            senderType: 1,
+            content: message,
+            createAt: new Date().toISOString()
+        })
+        //开始流式对话
+        startAIResponse(currentSession.value.sessionId,message)
+
      })
  }
 
- //获取会话列表
+const startAIResponse = (sessionId,userMessage)=>{
+    //防止重复发送
+    if (isAiTyping.value){
+        ElMessage.error('AI助手正在输入中，请稍后')
+        return
+    }
+    isAiTyping.value = true
+    const aiMessage = {
+        id: `ai_${Date.now()}_${Math.random().toString(36).substr(2,9)}`,
+        senderType: 2,
+        content: '',
+        createAt: new Date().toISOString()
+    }
+    messages.value.push(aiMessage)
+    
+    // 调用流式接口
+    const ctrl = new AbortController()//用户用来中止fetch请求
+    fetchEventSource(`/api/psychological-chat/stream`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Token': localStorage.getItem('token'),
+            'Accept': 'text/event-stream'
+        },
+        body: JSON.stringify({
+            sessionId,
+            userMessage
+        }),
+        signal: ctrl.signal,
+        onopen:(response)=>{
+            console.log(response)
+            if(response.headers.get('Content-Type') !== 'text/event-stream'){
+                ElMessage.error('服务器返回的不是流式数据')
+                
+            }
+        },
+        onmessage:(event)=>{
+            const raw = event.data.trim()
+            if(!raw) return
+            const eventName = event.event
+            //当前会话的AI消息
+          const aiMessage=  messages.value[messages.value.length - 1]
+          if(eventName === 'done'){
+            isAiTyping.value = false
+            ctrl.abort()
+            return
+          }
+          const payload = JSON.parse(raw)
+          const ok =String(payload.code) === '200'
+          if(ok && payload.data && payload.data.content){
+            aiMessage.content += payload.data.content
+          }else if(!ok){
+            //错误恢复的显示
+            handleError(payload.mssage || 'AI回复失败')
+          }
+        },
+        onerror:(err)=>{
+            handleError(err || 'AI回复失败')
+            throw err
+        },
+        onclose:()=>{
+            //开始情绪分析
+        }
+    })
+}
+
+//错误处理函数
+const handleError = (error) => {
+    //当前会话的AI消息
+    const aiMessage = messages.value[messages.value.length - 1]
+    if (aiMessage) {
+        aiMessage.content = 'AI回复失败，请稍后重试'
+    }
+    isAiTyping.value = false
+    ElMessage.error('AI回复失败，请重试')
+}
+    
+    //获取会话列表
  const getSessionPage = () => {
     getSessionList({ 
         pageNum: 1, 
@@ -238,9 +341,17 @@ const currentSession = ref(null)
 //获取会话数据
  const handleSessionClick = (session) => {
     currentSession.value = session
+    //点击会话时，获取会话详情
     getSessionDetail(session.id).then(res => {
-        message.value = res
+        messages.value = res
     })
+    //更新当前会话对象数据
+    const sessionData = {
+        sessionId: "session_" + session.id,
+        userId: 'ACTIVE',
+        sessionTitle: session.sessionTitle,
+    }
+    currentSession.value = sessionData
  }
 
  const handleDeleteSession = (sessionId) => {
