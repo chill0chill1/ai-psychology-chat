@@ -157,12 +157,14 @@ const  iconUrl2 = new URL('@/images/users.png', import.meta.url).href
  
 
 //新建会话
-const createNewFrontendSession =  () => {
+const createNewFrontendSession = () => {
     // 创建一个新的会话对象
-    const newSession ={
+    const newSession = {
         sessionId: `temp_${Date.now()}`,
         userId: 'TEMP',
         assistantId: '新对话',
+        status: 'TEMP',
+        sessionTitle: '新对话'
     }
     currentSession.value = newSession
 }
@@ -196,7 +198,7 @@ const currentSession = ref(null)
     const message = userMessage.value.trim()
     userMessage.value = ''
     //如果没有会话或者是临时会话，就需要创建一个新会话
-    if(currentSession.value.status === 'Temp'){
+    if(!currentSession.value || currentSession.value.status === 'TEMP'){
         startNewSession(message)
     }else{
         //继续现有对话
