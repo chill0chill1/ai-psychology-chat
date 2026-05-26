@@ -95,6 +95,27 @@
                             <el-image v-if="msg.senderType === 1"  style="width: 18px; height: 18px;" :src="iconUrl2" ></el-image>
                              <el-image v-if="msg.senderType === 2"  style="width: 18px; height: 18px;" :src="iconUrl" ></el-image>
                         </div>
+                        <div class="message-content">
+                            <div class="message-bubble">
+                                <!-- AI正在思考中 -->
+                                <div v-if="msg.senderType === 2 && isAiTyping && !msg.content"
+                                  class="typing-indicator">
+                                  <div class="typing-dot"></div>
+                                  <div class="typing-dot"></div>
+                                  <div class="typing-dot"></div>
+                                </div>
+                                <!-- AI错误提示 -->
+                                 <div v-else-if="msg.isError" class="error-message">
+                                    <p>{{ msg.content }}</p>
+                                 </div>
+                                 <!-- AI正常返回消息 -->
+                                  <MarkdownRenderer v-else-if="msg.senderType === 2 && !msg.isError"
+                                 :content="msg.content"   :is-ai-message="true" />
+                                 <p v-else-if="msg.content" v-html="formatMessageContent(msg.content)"></p>
+                            </div>
+                            <div class="message-item">{{ msg.senderType === 2 && isAiTyping ? '正在思考中...' 
+                            : msg.createAt }}</div>
+                        </div>
                      </div>
                  </div>
                  <!-- 消息输入区域 -->
@@ -123,7 +144,7 @@
 import { ref ,onMounted } from 'vue'
 import { startSession ,getSessionList,deleteSession,getSessionDetail } from '@/api/frontend'
 import { ElMessage } from 'element-plus'
-
+import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
 const  iconUrl1 = new URL('@/images/like.png', import.meta.url).href
 const  iconUrl2 = new URL('@/images/users.png', import.meta.url).href
@@ -227,6 +248,10 @@ const currentSession = ref(null)
             ElMessage.success('删除成功')
             getSessionPage()
     })
+ }
+ //简单的换行逻辑
+ const formatMessageContent = (content) => {
+    return content.replace(/\n/g, '<br>')
  }
 onMounted(() => {
     createNewFrontendSession()
