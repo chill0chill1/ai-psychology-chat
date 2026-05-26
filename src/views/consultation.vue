@@ -88,6 +88,14 @@
                     <div  class="message-time">刚刚</div>
                        </div>
                     </div>
+                    <!-- 消息列表 -->
+                     <div v-for="msg in message" :key="msg.id" class="massage-item" 
+                     :class="msg.senderType === 1 ? 'user-message':'ai-message'">
+                        <div class="message-avatar">
+                            <el-image v-if="msg.senderType === 1"  style="width: 18px; height: 18px;" :src="iconUrl2" ></el-image>
+                             <el-image v-if="msg.senderType === 2"  style="width: 18px; height: 18px;" :src="iconUrl" ></el-image>
+                        </div>
+                     </div>
                  </div>
                  <!-- 消息输入区域 -->
                   <div class="chat-input">
@@ -112,12 +120,13 @@
     </div>
 </template>
 <script setup>
-import { ref ,onMounted, resolveTransitionHooks} from 'vue'
-import { startSession ,getSessionList } from '@/api/frontend'
+import { ref ,onMounted } from 'vue'
+import { startSession ,getSessionList,deleteSession,getSessionDetail } from '@/api/frontend'
 import { ElMessage } from 'element-plus'
 
 const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
 const  iconUrl1 = new URL('@/images/like.png', import.meta.url).href
+const  iconUrl2 = new URL('@/images/users.png', import.meta.url).href
  
 
 //新建会话
@@ -141,6 +150,7 @@ const currentSession = ref(null)
  const userMessage = ref('')
  //定义是否正在输入中
  const isAiTyping = ref(false)
+ 
  //定义处理键盘事件
  const handleKeyDown = (e) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -205,12 +215,18 @@ const currentSession = ref(null)
     })
  }
 //获取会话数据
- const handleSessionClick = () => {
-    
+ const handleSessionClick = (session) => {
+    currentSession.value = session
+    getSessionDetail(session.id).then(res => {
+        message.value = res
+    })
  }
 
- const handleDeleteSession = () => {
-    
+ const handleDeleteSession = (sessionId) => {
+    deleteSession(sessionId).then(res => {
+            ElMessage.success('删除成功')
+            getSessionPage()
+    })
  }
 onMounted(() => {
     createNewFrontendSession()
