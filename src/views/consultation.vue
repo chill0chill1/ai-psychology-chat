@@ -40,11 +40,29 @@
                         <div class="suggestion-icon">💝</div>
                         <div class="suggestion-content">
                             <div class="suggestion-title">给你的小建议</div>
-                            <div class="suggestion-title">{{ currentEmotion.suggestion }}</div>
+                            <div class="suggestion-text">{{ currentEmotion.suggestion }}</div>
                         </div>
                      </div>
+                     <!-- 治愈行动 -->
+                      <div class="healing-actions" v-if="currentEmotion.improvementSuggestion && currentEmotion.improvementSuggestion.length > 0">
+                        <div class="actions-title">治愈小行动</div>
+                        <div class="actions-list">
+                            <div v-for="action in currentEmotion.improvementSuggestion" :key="action" class="action-item">
+                                <div class="action-icon">✨</div>
+                                <div class="action-text">{{ action }}</div>
+                            </div>
+                        </div>
+                      </div>
+                      <!-- 风险提示 -->
+                       <div class="risk-notice" v-if="currentEmotion.isNegative && currentEmotion.riskLevel > 1">
+                        <div class="notice-icon">🤗</div>
+                        <div class="notice-content">
+                            <div class="notice-title">温馨提示</div>
+                            <div class="notice-text">{{ currentEmotion.riskDescription }}</div>
+                        </div>
+                       </div>
                 </div>
-              </div>
+              </div> 
              <!-- 会话列表 -->
              <div class="session-history">
                 <h4 class="session-title">会话列表</h4>
@@ -121,7 +139,7 @@
                        </div>
                     </div>
                     <!-- 消息列表 -->
-                     <div v-for="msg in messages" :key="msg.id" class="massage-item" 
+                     <div v-for="msg in messages" :key="msg.id" class="message-item" 
                      :class="msg.senderType === 1 ? 'user-message':'ai-message'">
                         <div class="message-avatar">
                             <el-image v-if="msg.senderType === 1"  style="width: 18px; height: 18px;" :src="iconUrl2" ></el-image>
@@ -177,8 +195,9 @@
     </div>
 </template>
 <script setup>
-import { ref ,onMounted } from 'vue'
-import { startSession ,getSessionList,deleteSession,getSessionDetail } from '@/api/frontend'
+import { ref, onMounted } from 'vue'
+import { ChatRound, DeleteFilled } from '@element-plus/icons-vue'
+import { startSession ,getSessionList,deleteSession,getSessionDetail, getSessionEmotion } from '@/api/frontend'
 import { ElMessage } from 'element-plus'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import { fetchEventSource } from '@microsoft/fetch-event-source'
@@ -187,6 +206,14 @@ const  iconUrl = new URL('@/images/robot-fill.png', import.meta.url).href
 const  iconUrl1 = new URL('@/images/like.png', import.meta.url).href
 const  iconUrl2 = new URL('@/images/users.png', import.meta.url).href
  
+
+//定义一个当前会话对象
+const currentSession = ref(null)
+//定义会话列表
+const sessionList = ref([])
+//定义对话消息
+const messages = ref([])
+//定义用户输入消息
 
 //新建会话
 const createNewFrontendSession = () => {
@@ -200,14 +227,6 @@ const createNewFrontendSession = () => {
     }
     currentSession.value = newSession
 }
-
-//定义一个当前会话对象
-const currentSession = ref(null)
- //定义会话列表
- const sessionList = ref([])
- //定义对话消息
- const messages = ref([])
- //定义用户输入消息
  const userMessage = ref('')
  //定义是否正在输入中
  const isAiTyping = ref(false)
@@ -217,8 +236,20 @@ const currentSession = ref(null)
     emotionScore: 50,
     isNegative: false,
     riskLevel: 0,
-    suggestion: '情绪状态平稳'
- })
+    suggestion: '情绪状态平稳',
+    improvementSuggestion: []
+})
+
+const loadSessionEmotion = (sessionId) =>{
+    //确保sessionID格式正确
+    const id = sessionId.toString().startsWith('session_') ? sessionId : `session_${sessionId}`
+    //调用后端接口获取会话情绪数据
+    getSessionEmotion(id).then(res => {
+        //将后端返回的数据转为前端会话情绪格式
+        console.log(res)
+        currentEmotion.value = res
+    })
+}
  const getIntensityClass = (score) =>{
     if(score >= 61){
         return 3
@@ -260,7 +291,7 @@ const getRiskText = (level) =>{
     const message = userMessage.value.trim()
     userMessage.value = ''
     //如果没有会话或者是临时会话，就需要创建一个新会话
-    if(!currentSession.value || currentSession.value.status === 'TEMP'){
+    if(currentSession.value.status  === 'TEMP'){
         startNewSession(message)
     }else{
         //继续现有对话
@@ -289,7 +320,7 @@ const getRiskText = (level) =>{
         //将后端返回的数据转为前端会话格式
         const sessionData = {
         sessionId: res.sessionId,
-        userId: res.status,
+        status: res.status,
         sessionTitle: sessionParams.sessionTitle,
         }
         //如果当前是临时会话，更新数据
@@ -333,7 +364,7 @@ const startAIResponse = (sessionId,userMessage)=>{
     
     // 调用流式接口
     const ctrl = new AbortController()//用户用来中止fetch请求
-    fetchEventSource(`/api/psychological-chat/stream`, {
+    fetchEventSource('/api/psychological-chat/stream', {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -348,19 +379,20 @@ const startAIResponse = (sessionId,userMessage)=>{
         onopen:(response)=>{
             console.log(response)
             if(response.headers.get('Content-Type') !== 'text/event-stream'){
-                ElMessage.error('服务器返回的不是流式数据')
-                
+                ElMessage.error('服务器返回非流式数据')
             }
         },
         onmessage:(event)=>{
             const raw = event.data.trim()
-            if(!raw) return
+            if (!raw) return
             const eventName = event.event
             //当前会话的AI消息
           const aiMessage=  messages.value[messages.value.length - 1]
           if(eventName === 'done'){
             isAiTyping.value = false
             ctrl.abort()
+            //进行情绪分析
+            loadSessionEmotion(currentSession.value.sessionId)
             return
           }
           const payload = JSON.parse(raw)
@@ -369,7 +401,7 @@ const startAIResponse = (sessionId,userMessage)=>{
             aiMessage.content += payload.data.content
           }else if(!ok){
             //错误恢复的显示
-            handleError(payload.mssage || 'AI回复失败')
+            handleError(payload.message || 'AI回复失败')
           }
         },
         onerror:(err)=>{
@@ -378,6 +410,7 @@ const startAIResponse = (sessionId,userMessage)=>{
         },
         onclose:()=>{
             //开始情绪分析
+             loadSessionEmotion(currentSession.value.sessionId)
         }
     })
 }
@@ -404,11 +437,13 @@ const handleError = (error) => {
  }
 //获取会话数据
  const handleSessionClick = (session) => {
-    currentSession.value = session
+    console.log(session,'session')
     //点击会话时，获取会话详情
     getSessionDetail(session.id).then(res => {
+        console.log(res)
         messages.value = res
     })
+    loadSessionEmotion(session.id)
     //更新当前会话对象数据
     const sessionData = {
         sessionId: "session_" + session.id,
@@ -429,8 +464,11 @@ const handleError = (error) => {
     return content.replace(/\n/g, '<br>')
  }
 onMounted(() => {
+    //初始化时获取会话列表
+     getSessionPage()
+     //初始化时创建一个心会话
     createNewFrontendSession()
-    getSessionPage()
+   
 })
 
 </script> 
