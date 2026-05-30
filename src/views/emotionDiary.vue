@@ -80,6 +80,7 @@
 <script setup>
 import { dayjs, ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
+import { addEmotionDiary } from '@/api/frontend'
 //情绪评分
 const emotionStatus = ['绝望崩溃', '消沉抑郁', '焦虑烦躁', '低落不悦', '平静淡然', '轻松惬意', 
 '愉悦舒心', '欢欣满足', '兴奋欣喜', '极致幸福']
@@ -125,6 +126,11 @@ const submit = () => {
         ElMessage.error('请选择情绪评分')
         return
     }
+    addEmotionDiary(diaryForm).then(() => {
+            ElMessage.success('提交成功')
+            resetForm()
+        
+    })
 }
 
 const iconUrl = new URL('@/images/like.png', import.meta.url).href
