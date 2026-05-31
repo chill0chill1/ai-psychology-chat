@@ -3,7 +3,7 @@
        <div class="header-section">
         <div class="header-content">
             <el-image :src="iconUrl" style="width: 60px; height: 60px;"></el-image>
-            <h1>情绪日志</h1>
+            <h1>知识库</h1>
         </div>
        </div>
        <div class="content">
@@ -11,7 +11,7 @@
         <div class="recommend-section">
             <div class="section-title">推荐阅读</div>
             <div class="recommend-list">
-                <div class="recommend-item" v-for="item in recommendList" :key="item.id">
+                <div class="recommend-item" v-for="item in recommendList" :key="item.id" @click="goToArticle(item.id)">
                     <h4>{{item.title}}</h4>
                     <p class="read-count">
                         <el-icon><Histogram /></el-icon>
@@ -22,7 +22,7 @@
         </div>
         <!-- 右侧内容 -->
          <div class="article-list">
-            <div v-for="item in articleList"  :key="item.id" class="article-item">
+            <div v-for="item in articleList"  :key="item.id" class="article-item" @click="goToArticle(item.id)">
                 <el-image style="width: 240px; height: 150px;" :src="getImage(item.coverImage)"></el-image>
                 <div class="info">
                     <div class="title">
@@ -69,7 +69,8 @@
 import { ElMessage,dayjs } from 'element-plus'
 import { ref,reactive,onMounted } from 'vue'
 import { addEmotionDiary,getKnowledgeList } from '@/api/frontend'
-
+import {useRouter} from 'vue-router'
+const router = useRouter()
 import iconUrl from '@/images/book.png'
 //推荐阅读列表
 const recommendList = ref([])
@@ -100,6 +101,11 @@ const getPageList = ()=>{
  const handleChange =(page)=>{
     pagination.currentPage = page
     getPageList()
+ }
+
+ //跳转到详情
+ const goToArticle = (id)=>{
+    router.push(`/knowledge/article/${id}`)
  }
 onMounted(() => {
     //获取推荐阅读列表
