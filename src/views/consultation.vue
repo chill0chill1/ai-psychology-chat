@@ -163,7 +163,7 @@
                                  :content="msg.content"   :is-ai-message="true" />
                                  <p v-else-if="msg.content" v-html="formatMessageContent(msg.content)"></p>
                             </div>
-                            <div class="message-item">{{ msg.senderType === 2 && isAiTyping ? '正在思考中...' 
+                            <div class="message-time">{{ msg.senderType === 2 && isAiTyping ? '正在思考中...' 
                             : msg.createAt }}</div>
                         </div>
                      </div>
@@ -196,7 +196,7 @@
 </template>
 <script setup>
 import { ref, onMounted } from 'vue'
-import { ChatRound, DeleteFilled } from '@element-plus/icons-vue'
+import { ChatRound, DeleteFilled, Plus, Promotion } from '@element-plus/icons-vue'
 import { startSession ,getSessionList,deleteSession,getSessionDetail, getSessionEmotion } from '@/api/frontend'
 import { ElMessage } from 'element-plus'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
@@ -387,7 +387,7 @@ const startAIResponse = (sessionId,userMessage)=>{
             if (!raw) return
             const eventName = event.event
             //当前会话的AI消息
-          const aiMessage=  messages.value[messages.value.length - 1]
+          const aiMsg = messages.value[messages.value.length - 1]
           if(eventName === 'done'){
             isAiTyping.value = false
             ctrl.abort()
@@ -398,7 +398,7 @@ const startAIResponse = (sessionId,userMessage)=>{
           const payload = JSON.parse(raw)
           const ok =String(payload.code) === '200'
           if(ok && payload.data && payload.data.content){
-            aiMessage.content += payload.data.content
+            aiMsg.content += payload.data.content
           }else if(!ok){
             //错误恢复的显示
             handleError(payload.message || 'AI回复失败')

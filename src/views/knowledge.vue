@@ -56,7 +56,8 @@ import PageHead from '@/components/PageHead.vue'
 import TableSearch from '@/components/TableSearch.vue'
 import { CategoryTree,articlePage ,getArticleDetail,changeArticleStatus,deleteArticle} from '@/api/admin'
 import ArticleDialog from '@/components/ArticleDialog.vue'
- import { ElMessageBox,ElMessage } from 'element-plus'
+import { ElMessageBox,ElMessage } from 'element-plus'
+import { Timer } from '@element-plus/icons-vue'
 const formItem = [
     {
         comp:'input',

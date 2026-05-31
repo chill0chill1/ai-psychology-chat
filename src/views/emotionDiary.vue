@@ -96,10 +96,7 @@ const emotionOptions = [
     {name:'困惑',url: new URL('@/images/困惑.png', import.meta.url).href},
 ]
 
-const selectEmotion = (emotion) => {
-    diaryForm.dominantEmotion = emotion
-}
-  const diaryForm = reactive({
+const diaryForm = reactive({
     diaryData: dayjs().format('YYYY-MM-DD'),
     moodScore: null,
     dominantEmotion: '',
@@ -108,6 +105,10 @@ const selectEmotion = (emotion) => {
     sleepQuality: null,
     stressLevel: null,
 })
+
+const selectEmotion = (emotion) => {
+    diaryForm.dominantEmotion = emotion
+}
 
 const resetForm = () => {
     Object.assign(diaryForm,{

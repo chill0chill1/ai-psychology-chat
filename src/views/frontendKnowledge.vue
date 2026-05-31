@@ -70,6 +70,7 @@ import { ElMessage,dayjs } from 'element-plus'
 import { ref,reactive,onMounted } from 'vue'
 import { addEmotionDiary,getKnowledgeList } from '@/api/frontend'
 import {useRouter} from 'vue-router'
+import { Histogram, Avatar, List, Platform } from '@element-plus/icons-vue'
 const router = useRouter()
 import iconUrl from '@/images/book.png'
 //推荐阅读列表
