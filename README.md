@@ -1,5 +1,58 @@
-# Vue 3 + Vite
+# AI 心理健康助手平台（前端）
 
-This template should help get you started developing with Vue 3 in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+> 一个用 Vue 3 做的心理健康服务网站，用户可以和 AI 助手聊天倾诉、记录每天的心情，管理员可以在后台查看数据和发布心理科普文章。
 
-Learn more about IDE Support for Vue in the [Vue Docs Scaling up Guide](https://vuejs.org/guide/scaling-up/tooling.html#ide-support).
+## 技术栈
+
+| 分类 | 技术 |
+| --- | --- |
+| 核心框架 | Vue 3.5（Composition API + `<script setup>` 语法） |
+| 构建工具 | Vite 6 |
+| 路由 / 状态 | Vue Router 4（页面跳转）、Pinia 3（全局状态） |
+| UI 组件库 | Element Plus 2、@element-plus/icons-vue |
+| 网络请求 | Axios（封装统一请求）、@microsoft/fetch-event-source（实现流式 AI 对话） |
+| 数据图表 | ECharts 6 |
+| 富文本编辑 | @wangeditor/editor 5 |
+| 样式 | Sass |
+
+## 项目介绍
+
+这个项目是一个 AI 心理健康服务平台，分为 **用户端** 和 **后台管理端** 两部分，登录后根据用户角色自动跳转到对应端，普通用户只能看用户端，管理员只能看后台。
+
+**用户端**主要功能：
+
+- **AI 心理咨询**：和 AI 助手实时聊天，AI 回复是一段一段慢慢蹦出来的（像 ChatGPT 那样），而不是等很久才一次性返回。聊完之后系统会分析这次对话的情绪，给出情绪评分、当前状态、有没有负面情绪风险，还会给一些温暖的小建议。
+- **情绪日记**：每天记录心情，包括 1–10 分打分、选一个主要情绪（开心 / 平静 / 焦虑等）、写下今天的事和感想、睡眠和压力情况。
+- **心理知识文章**：浏览管理员发布的心理科普文章和详情。
+
+**后台管理端**主要功能：
+
+- **数据看板**：用图表展示总用户数、情绪日志数、咨询会话数、平均情绪分等，有折线图、柱状图，直观看到趋势。
+- **文章管理**：用富文本编辑器写文章，上传封面图，选分类、加标签，支持草稿 / 发布 / 下线三种状态切换，带搜索和分页。
+- **咨询与日志管理**：查看用户的咨询会话记录、情感日志，可以删除。
+
+**几个值得说的实现点**：
+
+1. AI 对话用 SSE 流式接口实现，文字逐字显示，体验更流畅，还能在聊完后自动触发情绪分析。
+2. 登录用 Token + 角色判断，普通用户和管理员看到的页面完全分开，没有权限的页面会被拦住。
+3. 数据看板用 ECharts 画了多种图表（折线、柱状、面积图），颜色和样式都做了美化。
+4. AI 回复支持 Markdown 格式，自己写了个轻量渲染组件来显示加粗、列表、代码块等样式，同时做了防 XSS 转义。
+5. 文章编辑器集成了富文本、图片上传、标签输入和实时预览。
+
+## 启动命令
+
+```bash
+# 1. 安装依赖
+npm install
+
+# 2. 启动开发服务器
+npm run dev
+
+# 3. 打包生产版本
+npm run build
+
+# 4. 本地预览打包后的效果
+npm run preview
+```
+
+启动后访问终端里显示的本地地址即可。接口请求会通过 Vite 的代理自动转发给后端服务，不用单独配置跨域。
